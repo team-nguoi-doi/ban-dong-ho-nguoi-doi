@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../hooks/hooks';
 import { fetchUserWishlist, removeFromWishlist } from '../wishlistSlice';
-import {useAddToCartHero} from "../../cart/useAddToCartHero.ts";
-import {formatPrice} from "../../cart";
+import { useAddToCartHero } from "../../cart/useAddToCartHero.ts";
+import { formatPrice } from "../../cart";
 
 export const Wishlist: React.FC = () => {
     const dispatch = useAppDispatch();
@@ -36,60 +37,66 @@ export const Wishlist: React.FC = () => {
                 </div>
             ) : (
                 <div className="wishlist-list-luxury">
-                    {wishlist.map((item) => (
-                        <div key={item.id} className="wishlist-item-row">
-                            <div className="wishlist-item__img-box">
-                                <img
-                                    src={item.image}
-                                    alt={item.productName}
-                                    onError={(e) => {
-                                        /* Tự động đổi sang ảnh minh họa sạch nếu link ảnh hỏng */
-                                        (e.target as HTMLImageElement).src =
-                                            'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200';
-                                    }}
-                                />
-                            </div>
+                    {wishlist.map((item) => {
+                        const productId = item.productId || (item.watchId ? String(item.watchId) : item.id);
+                        const detailUrl = `/products/${productId}`;
 
-                            <div className="wishlist-item__details">
-                                <div className="wishlist-item__header">
-                                    <div>
-                                        <h4 className="product-title">{item.productName}</h4>
-                                        {item.referenceNumber && (
-                                            <span className="product-code">PRODUCT CODE: {item.referenceNumber}</span>
-                                        )}
-                                    </div>
-                                    <button
-                                        type="button"
-                                        className="btn-remove-link"
-                                        onClick={() => handleRemoveItem(item.id)}
-                                    >
-                                        Remove
-                                    </button>
-                                </div>
+                        return (
+                            <div key={item.id} className="wishlist-item-row">
+                                <Link to={detailUrl} className="wishlist-item__img-box">
+                                    <img
+                                        src={item.image}
+                                        alt={item.productName}
+                                        onError={(e) => {
+                                            (e.target as HTMLImageElement).src =
+                                                'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200';
+                                        }}
+                                    />
+                                </Link>
 
-                                <div className="wishlist-item__bottom">
-                                    <div className="product-price">
-                                        {formatPrice(item.price)}
+                                <div className="wishlist-item__details">
+                                    <div className="wishlist-item__header">
+                                        <div>
+                                            <Link to={detailUrl} className="wishlist-item__title-link">
+                                                <h4 className="product-title">{item.productName}</h4>
+                                            </Link>
+                                            {item.referenceNumber && (
+                                                <span className="product-code">PRODUCT CODE: {item.referenceNumber}</span>
+                                            )}
+                                        </div>
+                                        <button
+                                            type="button"
+                                            className="btn-remove-link"
+                                            onClick={() => handleRemoveItem(item.id)}
+                                        >
+                                            Remove
+                                        </button>
                                     </div>
-                                    <button
-                                        type="button"
-                                        className="btn-add-to-bag"
-                                        disabled={!item.inStock}
-                                        onClick={() =>
-                                            addToCartChecked({
-                                                productId: item.productId || (item.watchId ? String(item.watchId) : item.id),
-                                                name: item.productName,
-                                                image: item.image,
-                                                price: item.price,
-                                            }, 1)
-                                        }
-                                    >
-                                        {item.inStock ? 'ADD TO SHOPPING BAG' : 'UNAVAILABLE'}
-                                    </button>
+
+                                    <div className="wishlist-item__bottom">
+                                        <div className="product-price">
+                                            {formatPrice(item.price)}
+                                        </div>
+                                        <button
+                                            type="button"
+                                            className="btn-add-to-bag"
+                                            disabled={!item.inStock}
+                                            onClick={() =>
+                                                addToCartChecked({
+                                                    productId,
+                                                    name: item.productName,
+                                                    image: item.image,
+                                                    price: item.price,
+                                                }, 1)
+                                            }
+                                        >
+                                            {item.inStock ? 'ADD TO SHOPPING BAG' : 'UNAVAILABLE'}
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
         </div>

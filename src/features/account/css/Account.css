@@ -1,6 +1,4 @@
-/* ==========================================================================
-   account - sidebar-layout (Khung chia cột & Thanh menu bên trái)
-   ========================================================================== */
+/*  account - sidebar-layout (Khung chia cột & Thanh menu bên trái) */
 .account-layout {
     display: grid;
     grid-template-columns: 24rem 1fr;
@@ -63,9 +61,7 @@
     color: var(--color-error);
 }
 
-/* ==========================================================================
-   account - dashboard (Trang tổng quan tài khoản & Thẻ banner)
-   ========================================================================== */
+/*  account - dashboard */
 .dashboard-header {
     margin-bottom: 3.2rem;
 }
@@ -201,9 +197,7 @@
     background-color: var(--color-bg);
 }
 
-/* ==========================================================================
-   account - personal info (Thông tin cá nhân, bảo mật & địa chỉ tóm tắt)
-   ========================================================================== */
+/* account - personal info  */
 .personal-infor h2 {
     font-family: 'LonginesSerif', 'Georgia', serif;
     font-size: 3.6rem;
@@ -401,9 +395,7 @@
     margin-top: 0.4rem;
 }
 
-/* ==========================================================================
-   account - order list (Danh sách đơn hàng, tab lọc & thẻ chi tiết đơn)
-   ========================================================================== */
+/*  account - order list  */
 .order-list__header {
     margin-bottom: 3.2rem;
 }
@@ -640,9 +632,7 @@
     color: var(--color-surface, #ffffff);
 }
 
-/* ==========================================================================
-   account - wishlist (Danh sách sản phẩm yêu thích)
-   ========================================================================== */
+/* account - wishlist */
 .wishlist-page {
     padding: 1rem 0;
 }
@@ -674,20 +664,27 @@
 .wishlist-item-row {
     display: flex;
     gap: 3rem;
-    padding: 2.4rem 0;
-    border-bottom: 1px solid var(--color-border);
-    background-color: transparent;
-    transition: background-color 0.2s ease;
+    padding: 2.4rem;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.wishlist-item-row:hover {
+    border-color: var(--color-text);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 }
 
 .wishlist-item__img-box {
     width: 16rem;
     height: 16rem;
     background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    flex-shrink: 0;
 }
 
 .wishlist-item__img-box img {
@@ -698,7 +695,7 @@
 }
 
 .wishlist-item-row:hover .wishlist-item__img-box img {
-    transform: scale(1.05);
+    transform: scale(1.06);
 }
 
 .wishlist-item__details {
@@ -714,18 +711,23 @@
     align-items: flex-start;
 }
 
+.wishlist-item__title-link {
+    text-decoration: none;
+    display: inline-block;
+}
+
 .product-title {
     font-family: 'LonginesSerif', 'Georgia', serif;
     font-size: 1.8rem;
     font-weight: 600;
-    text-decoration: none;
     color: var(--color-text);
     margin-bottom: 0.4rem;
     letter-spacing: 0.01em;
     transition: color 0.2s ease;
 }
 
-.product-title:hover {
+.wishlist-item-row:hover .product-title,
+.wishlist-item__title-link:hover .product-title {
     color: var(--color-primary);
 }
 
@@ -802,9 +804,7 @@
     border: 1px solid var(--color-border);
 }
 
-/* ==========================================================================
-   account - address form (Thẻ địa chỉ & Các nút Đặt mặc định / Sửa / Xóa)
-   ========================================================================== */
+/* account - address form */
 .account-card {
     display: flex !important;
     flex-direction: column !important;
@@ -855,9 +855,7 @@
     color: #d32f2f !important;
 }
 
-/* ==========================================================================
-   account - subview (Trang con Đổi Email & Đổi Mật Khẩu)
-   ========================================================================== */
+/*  account - subview (Trang con Đổi Email & Đổi Mật Khẩu) */
 .account-subview-page {
     max-width: 72rem;
     width: 100%;
@@ -999,9 +997,7 @@
     cursor: not-allowed;
 }
 
-/* ==========================================================================
-   account - responsive (Giao diện Mobile / Tablet)
-   ========================================================================== */
+/* account - responsive (Giao diện Mobile / Tablet)*/
 @media (max-width: 768px) {
     .account-layout {
         grid-template-columns: 1fr;
