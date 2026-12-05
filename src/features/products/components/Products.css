@@ -108,7 +108,11 @@
 }
 
 .plp-hero--wide .plp-hero__overlay {
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45));
+    background: linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.35),
+            rgba(0, 0, 0, 0.58)
+    );
 }
 
 .plp-hero--wide .plp-hero__content {
@@ -119,7 +123,8 @@
 .plp-hero--wide .plp-hero__eyebrow,
 .plp-hero--wide .plp-hero__title,
 .plp-hero--wide .plp-hero__subtitle {
-    color: var(--color-surface);
+    color: #ffffff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
 }
 
 .plp-toolbar {

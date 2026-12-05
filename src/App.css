@@ -235,6 +235,37 @@
   background: rgba(240, 68, 97, 0.14);
 }
 
+[data-theme='dark'] .register__form,
+[data-theme='dark'] .login__form {
+  background: #232528;
+  border-color: #3a3d42;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme='dark'] .register__control,
+[data-theme='dark'] .login__control {
+  background: #2d3034;
+  border-color: #454950;
+  color: #f5f5f5;
+}
+
+[data-theme='dark'] .register__control::placeholder,
+[data-theme='dark'] .login__control::placeholder {
+  color: #9aa0a6;
+}
+
+[data-theme='dark'] .register__control:focus,
+[data-theme='dark'] .login__control:focus {
+  background: #33373c;
+  border-color: #1dbfaf;
+}
+
+[data-theme='dark'] .register__control:-webkit-autofill,
+[data-theme='dark'] .login__control:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #2d3034 inset !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+}
+
 .register__footer {
   margin-top: 16px;
   font-size: 1.4rem;
