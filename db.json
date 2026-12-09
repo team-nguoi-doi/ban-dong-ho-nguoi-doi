@@ -753,6 +753,14 @@
       "content": "sản phẩm cực kỳ chất lượng uy tín",
       "createdAt": "2026-11-27T08:20:09.755Z",
       "id": "cORS23-9dic"
+    },
+    {
+      "productId": "watch-2",
+      "userId": "KiUXk1Y_f3Q",
+      "userName": "Nguyễn Thị Hồng Hạnh",
+      "content": "sản phẩm này còn hàng không shop",
+      "createdAt": "2026-11-27T09:13:55.968Z",
+      "id": "2tix0IRSFkM"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

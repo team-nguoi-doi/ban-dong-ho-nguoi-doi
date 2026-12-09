@@ -6,7 +6,7 @@ import {useAppDispatch, useAppSelector} from "../../../hooks/hooks.ts";
 import {Link, useNavigate} from "react-router-dom";
 import {logout} from "../../auth/authSlice.ts";
 import {fetchWatches} from "../../products";
-import {formatPrice} from "../../cart/utils/format.ts";
+import {formatPrice} from "../../cart";
 
 export type Page = 'home' | 'login' | 'register' | 'contact' | 'favorites' | 'cart'
 
@@ -27,6 +27,43 @@ function Header({ cartCount = 0, transparent = false }: HeaderProps) {
         if (saved === 'light' || saved === 'dark') return saved;
         return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     });
+
+    const [searchHistory, setSearchHistory] = useState(() => {
+        return JSON.parse(localStorage.getItem("searchHistory") || "[]");
+    });
+
+    const saveSearchHistory = (value: string) => {
+        const searchTerm = value.trim();
+        if(!searchTerm) return;
+
+        const updateHistory = [
+            searchTerm,
+            ...searchHistory.filter(
+                item => item.toLowerCase() !== searchTerm.toLowerCase()
+            )
+        ].slice(0, 5);
+
+        setSearchHistory(updateHistory);
+        localStorage.setItem("searchHistory", JSON.stringify(updateHistory));
+    }
+
+    const removeSearchHistory = (value: string) => {
+        const updateHistory = searchHistory.filter(
+            item => item !== value
+        );
+
+        setSearchHistory(updateHistory);
+        localStorage.setItem("searchHistory", JSON.stringify(updateHistory));
+    }
+
+    const clearSearchHistory = () => {
+        setSearchHistory([]);
+        localStorage.removeItem("searchHistory");
+    }
+
+    const handleHistoryClick = (value: string) => {
+        setKeyword(value);
+    }
 
     useEffect(() => {
         document.documentElement.setAttribute('data-theme', theme);
@@ -83,11 +120,14 @@ function Header({ cartCount = 0, transparent = false }: HeaderProps) {
     }, [menuOpen])
 
     const submitSearch = (value: string) => {
-        const text = value.trim()
-        if (!text) return
-        navigate(`/products?search=${encodeURIComponent(text)}`)
-        setSearchOpen(false)
-        setKeyword('')
+        const text = value.trim();
+        if (!text) return;
+
+        saveSearchHistory(keyword);
+
+        navigate(`/products?search=${encodeURIComponent(text)}`);
+        setSearchOpen(false);
+        setKeyword('');
     }
 
     const handleSubmit = (e: FormEvent) => {
@@ -254,6 +294,59 @@ function Header({ cartCount = 0, transparent = false }: HeaderProps) {
                                 Tìm kiếm
                             </button>
                         </form>
+
+                        {searchHistory.length > 0 && (
+                            <div className="search-history">
+
+                                <div className="search-panel__heading">
+                                    <h3>Lịch sử tìm kiếm</h3>
+
+                                    <button
+                                        type="button"
+                                        className="search-history__clear"
+                                        onClick={clearSearchHistory}
+                                    >
+                                        Xóa tất cả
+                                    </button>
+                                </div>
+
+                                <ul className="search-history__list">
+                                    {searchHistory.map((item, index) => (
+                                        <li key={`${item}-${index}`}>
+                                            <button
+                                                type="button"
+                                                className="search-history__item"
+                                                onClick={() => handleHistoryClick(item)}
+                                            >
+                                                <svg
+                                                    viewBox="0 0 24 24"
+                                                    width="17"
+                                                    height="17"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.6"
+                                                >
+                                                    <circle cx="12" cy="12" r="9" />
+                                                    <path d="M12 7v5l3 2" />
+                                                </svg>
+
+                                                <span>{item}</span>
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="search-history__remove"
+                                                onClick={() => removeSearchHistory(item)}
+                                                aria-label={`Xóa ${item}`}
+                                            >
+                                                &times;
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+
+                            </div>
+                        )}
 
                         <div className="search-panel__heading">
                             <h3>Tìm kiếm phổ biến</h3>

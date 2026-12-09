@@ -511,3 +511,71 @@
         transition: none;
     }
 }
+
+/* css phần search history */
+.search-history {
+    margin: 24px 0;
+}
+
+.search-history .search-panel__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.search-history__clear {
+    border: none;
+    background: none;
+    color: #888;
+    font-size: 1.3rem;
+    cursor: pointer;
+}
+
+.search-history__clear:hover {
+    color: #c00;
+}
+
+.search-history__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.search-history__list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.search-history__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    border: none;
+    background: none;
+    color: #555;
+    font-size: 1.4rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.search-history__item:hover {
+    color: var(--color-primary);
+}
+
+.search-history__remove {
+    border: none;
+    background: none;
+    color: #999;
+    font-size: 2.4rem;
+    cursor: pointer;
+    padding: 2px 8px;
+}
+
+.search-history__remove:hover {
+    color: #c00;
+}
