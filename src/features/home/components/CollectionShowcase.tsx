@@ -10,7 +10,7 @@ export default function CollectionShowcase() {
     const [products, setProducts] = useState<Watch[]>([]);
 
     useEffect(() => {
-        fetch('http://localhost:3001/watches')
+        fetch(`${import.meta.env.VITE_API_URL}/watches`)
             .then((res) => res.json())
             .then((data: Watch[]) => setProducts(data))
             .catch((err) => console.error('Lỗi tải bộ sưu tập:', err));

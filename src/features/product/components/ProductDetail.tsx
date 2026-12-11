@@ -37,7 +37,7 @@ function ProductDetail() {
     useEffect(() => {
         if (!id) return;
         setLoading(true);
-        fetch(`http://localhost:3001/watches/${id}`)
+        fetch(`${import.meta.env.VITE_API_URL}/watches/${id}`)
             .then((res) => {
                 if (!res.ok) throw new Error("Không tìm thấy sản phẩm");
                 return res.json();

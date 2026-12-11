@@ -8,7 +8,7 @@ export function useProductComments(productId: string) {
         let ignore = false;
         setComments([]);
 
-        fetch(`http://localhost:3001/comments?productId=${productId}`)
+        fetch(`${import.meta.env.VITE_API_URL}/comments?productId=${productId}`)
             .then((res) => res.json())
             .then((data) => {
                 if(!ignore) setComments(data);

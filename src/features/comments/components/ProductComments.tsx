@@ -25,7 +25,7 @@ export function ProductComments({ productId }: { productId: string }) {
             createdAt: new Date().toISOString(),
         };
 
-        const res = await fetch('http://localhost:3001/comments', {
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/comments`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

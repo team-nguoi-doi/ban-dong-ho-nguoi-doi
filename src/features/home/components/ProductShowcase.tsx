@@ -12,7 +12,7 @@ export default function ProductShowcase() {
     const sliderRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        fetch('http://localhost:3001/watches')
+        fetch(`${import.meta.env.VITE_API_URL}/watches`)
             .then((res) => res.json())
             .then((data: Product[]) => {
                 setProducts(data);
