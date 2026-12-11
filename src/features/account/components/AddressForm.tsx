@@ -13,6 +13,7 @@ export interface SimpleAddressFormValues {
     streetAddress: string;
     labelAs: 'Home' | 'Work';
     isDefault: boolean;
+    fullCityDistrict?: string;
 }
 
 interface FormErrors {

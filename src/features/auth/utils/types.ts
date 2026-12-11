@@ -25,7 +25,7 @@ export interface LoginPayload {
 }
 
 export interface BackLinkProps {
-    to: string;
-    label: string;
-    corner: boolean;
+    to?: string;
+    label?: string;
+    corner?: boolean;
 }
