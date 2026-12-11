@@ -101,7 +101,7 @@ export const PersonalInfor: React.FC = () => {
                 fullName: formData.fullName,
                 phone: formData.phone,
                 streetAddress: formData.streetAddress,
-                city: formData.fullCityDistrict,
+                city: formData.fullCityDistrict || '',
                 country: 'Vietnam',
                 isDefaultShipping: isFirstAddress || (type === 'shipping' ? formData.isDefault : false),
                 isDefaultBilling: isFirstAddress || (type === 'billing' ? formData.isDefault : false),

@@ -28,7 +28,7 @@ function Header({ cartCount = 0, transparent = false }: HeaderProps) {
         return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     });
 
-    const [searchHistory, setSearchHistory] = useState(() => {
+    const [searchHistory, setSearchHistory] = useState<string[]>(() => {
         return JSON.parse(localStorage.getItem("searchHistory") || "[]");
     });
 
