@@ -39,7 +39,7 @@ function ProductDetail() {
         setLoading(true);
         fetch(`${import.meta.env.VITE_API_URL}/watches/${id}`)
             .then((res) => {
-                if (!res.ok) throw new Error("Không tìm thấy sản phẩm");
+                if (!res.ok) throw new Error("Product not found");
                 return res.json();
             })
             .then((data: Product) => {
@@ -55,7 +55,7 @@ function ProductDetail() {
         return (
             <main className="product-detail">
                 <div className="product-detail__inner" style={{ padding: "5rem 0", textAlign: "center" }}>
-                    Đang tải thông tin sản phẩm...
+                    Loading product details...
                 </div>
             </main>
         );
@@ -65,8 +65,8 @@ function ProductDetail() {
         return (
             <main className="product-detail">
                 <div className="product-detail__inner" style={{ padding: "5rem 0", textAlign: "center" }}>
-                    <p>Không tìm thấy sản phẩm.</p>
-                    <Link to="/products" className="product-detail__crumb-link">Quay lại danh sách đồng hồ</Link>
+                    <p>Product not found.</p>
+                    <Link to="/products" className="product-detail__crumb-link">Back to all watches</Link>
                 </div>
             </main>
         );
@@ -76,7 +76,7 @@ function ProductDetail() {
         ? product.images
         : [product.image || PLACEHOLDER_IMAGE];
     const currentImage = images[activeImgIndex] || images[0];
-    const genderLabel = product.gender === "HER" ? "Đồng hồ nữ" : "Đồng hồ nam";
+    const genderLabel = product.gender === "HER" ? "Women's watches" : "Men's watches";
     const description = [product.caseSize, product.movement, product.caseMaterial]
         .filter(Boolean)
         .join(" - ") || product.meta || "";
@@ -88,7 +88,7 @@ function ProductDetail() {
 
     const handleToggleWishlist = () => {
         if (!user) {
-            alert("Vui lòng đăng nhập để thêm vào yêu thích!");
+            alert("Please log in to add to your wishlist!");
             return;
         }
         if (existingWishlist) {
@@ -123,11 +123,11 @@ function ProductDetail() {
     return (
         <main className="product-detail">
             <div className="product-detail__inner">
-                <nav className="product-detail__breadcrumb" aria-label="Đường dẫn">
+                <nav className="product-detail__breadcrumb" aria-label="Breadcrumb">
                     <ol className="product-detail__crumbs">
                         <li className="product-detail__crumb">
                             <Link to="/" className="product-detail__crumb-link">
-                                Trang chủ
+                                Home
                             </Link>
                         </li>
                         <li className="product-detail__crumb">
@@ -145,7 +145,7 @@ function ProductDetail() {
                 </nav>
 
                 <div className="product-detail__layout">
-                    <section className="product-detail__gallery" aria-label="Hình ảnh sản phẩm">
+                    <section className="product-detail__gallery" aria-label="Product images">
                         <ul className="product-detail__thumbs">
                             {images.map((imgSrc, index) => (
                                 <li key={index}>
@@ -155,7 +155,7 @@ function ProductDetail() {
                                             activeImgIndex === index ? "product-detail__thumb--active" : ""
                                         }`}
                                         onClick={() => setActiveImgIndex(index)}
-                                        aria-label={`Xem ảnh ${index + 1}`}
+                                        aria-label={`View image ${index + 1}`}
                                         aria-current={activeImgIndex === index}
                                     >
                                         <img src={imgSrc} alt={`${product.name} ${index + 1}`} />
@@ -178,12 +178,12 @@ function ProductDetail() {
                         <p className="product-detail__desc">{description}</p>
 
                         <p className="product-detail__price">{formatPrice(product.price)}</p>
-                        <p className="product-detail__vat">Đã bao gồm thuế VAT</p>
+                        <p className="product-detail__vat">VAT included</p>
 
                         {product.dialColor && (
                             <div className="product-detail__option">
                                 <span className="product-detail__option-label">
-                                    Màu mặt số: <strong>{product.dialColor}</strong>
+                                    Dial color: <strong>{product.dialColor}</strong>
                                 </span>
                                 <div className="product-detail__swatches">
                                     <span
@@ -197,7 +197,7 @@ function ProductDetail() {
 
                         <div className="product-detail__option">
                             <label className="product-detail__option-label" htmlFor="pd-qty">
-                                Số lượng
+                                Quantity
                             </label>
                             <div className="product-detail__qty">
                                 <button
@@ -205,7 +205,7 @@ function ProductDetail() {
                                     className="product-detail__qty-btn"
                                     disabled={quantity <= 1}
                                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                                    aria-label="Giảm số lượng"
+                                    aria-label="Decrease quantity"
                                 >
                                     −
                                 </button>
@@ -221,7 +221,7 @@ function ProductDetail() {
                                     type="button"
                                     className="product-detail__qty-btn"
                                     onClick={() => setQuantity((q) => q + 1)}
-                                    aria-label="Tăng số lượng"
+                                    aria-label="Increase quantity"
                                 >
                                     +
                                 </button>
@@ -240,7 +240,7 @@ function ProductDetail() {
                                 type="button"
                                 className="product-detail__wishlist"
                                 onClick={handleToggleWishlist}
-                                aria-label="Thêm vào yêu thích"
+                                aria-label="Add to wishlist"
                             >
                                 <svg
                                     viewBox="0 0 24 24"
@@ -260,7 +260,7 @@ function ProductDetail() {
                                 className="product-detail__btn product-detail__btn--outline"
                                 onClick={handleBuyNow}
                             >
-                                Mua ngay
+                                Buy now
                             </button>
                         </div>
 
@@ -272,21 +272,21 @@ function ProductDetail() {
                                     <circle cx="7" cy="18" r="1.8" />
                                     <circle cx="17" cy="18" r="1.8" />
                                 </svg>
-                                <span>Miễn phí vận chuyển toàn quốc</span>
+                                <span>Free nationwide shipping</span>
                             </li>
                             <li className="product-detail__perk">
                                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                     <path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z" />
                                     <path d="M9 12l2 2 4-4" />
                                 </svg>
-                                <span>Bảo hành chính hãng</span>
+                                <span>Official warranty</span>
                             </li>
                             <li className="product-detail__perk">
                                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                     <path d="M20 11a8 8 0 1 0-2.3 5.7" />
                                     <path d="M20 5v6h-6" />
                                 </svg>
-                                <span>Đổi trả trong 7 ngày</span>
+                                <span>7-day returns</span>
                             </li>
                         </ul>
                     </section>
@@ -294,43 +294,43 @@ function ProductDetail() {
 
                 <div className="product-detail__sections">
                     <details className="product-detail__section" open>
-                        <summary className="product-detail__section-title">Mô tả sản phẩm</summary>
+                        <summary className="product-detail__section-title">Product description</summary>
                         <div className="product-detail__section-body">
                             <p>
-                                Mẫu đồng hồ {product.name} thuộc bộ sưu tập {product.collection || "cao cấp"} với mặt số{" "}
-                                {product.caseSize || "tiêu chuẩn"}, vỏ {product.caseMaterial || "thép không gỉ"} và dây{" "}
-                                {product.strapMaterial || "chính hãng"}. Thiết kế tinh xảo, phù hợp cả đi làm lẫn dự tiệc.
+                                The {product.name} is part of the {product.collection || "premium"} collection, featuring a{" "}
+                                {product.caseSize || "standard"} case, {product.caseMaterial || "stainless steel"} body and{" "}
+                                {product.strapMaterial || "genuine"} strap. Elegant design, ideal for both work and special occasions.
                             </p>
                         </div>
                     </details>
 
                     <details className="product-detail__section" open>
-                        <summary className="product-detail__section-title">Thông số kỹ thuật</summary>
+                        <summary className="product-detail__section-title">Specifications</summary>
                         <div className="product-detail__section-body">
                             <table className="product-detail__specs">
                                 <tbody>
                                 <tr>
-                                    <th scope="row">Bộ sưu tập</th>
+                                    <th scope="row">Collection</th>
                                     <td>{product.collection || "—"}</td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">Đường kính mặt</th>
+                                    <th scope="row">Case size</th>
                                     <td>{product.caseSize || "—"}</td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">Loại máy</th>
+                                    <th scope="row">Movement</th>
                                     <td>{product.movement || "—"}</td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">Chất liệu vỏ</th>
+                                    <th scope="row">Case material</th>
                                     <td>{product.caseMaterial || "—"}</td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">Chất liệu dây</th>
+                                    <th scope="row">Strap material</th>
                                     <td>{product.strapMaterial || "—"}</td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">Màu mặt số</th>
+                                    <th scope="row">Dial color</th>
                                     <td>{product.dialColor || "—"}</td>
                                 </tr>
                                 </tbody>
@@ -339,12 +339,12 @@ function ProductDetail() {
                     </details>
 
                     <details className="product-detail__section">
-                        <summary className="product-detail__section-title">Bảo hành và đổi trả</summary>
+                        <summary className="product-detail__section-title">Warranty and returns</summary>
                         <div className="product-detail__section-body">
                             <ul className="product-detail__list">
-                                <li>Bảo hành chính hãng theo chính sách của nhà sản xuất.</li>
-                                <li>Đổi trả trong 7 ngày nếu sản phẩm lỗi do nhà sản xuất.</li>
-                                <li>Hỗ trợ lau dầu, vệ sinh máy miễn phí tại cửa hàng.</li>
+                                <li>Official warranty according to the manufacturer's policy.</li>
+                                <li>7-day returns if the product has a manufacturing defect.</li>
+                                <li>Free cleaning and oiling service at our stores.</li>
                             </ul>
                         </div>
                     </details>
