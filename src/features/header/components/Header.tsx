@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import logo from '../../../assets/images/header-logo/viren-logo.png'
 import './Header.css'
@@ -6,7 +6,238 @@ import {useAppDispatch, useAppSelector} from "../../../hooks/hooks.ts";
 import {Link, useNavigate} from "react-router-dom";
 import {logout} from "../../auth/authSlice.ts";
 import {fetchWatches} from "../../products";
-import {formatPrice} from "../../cart";
+import serpentiWhiteGold from '../../../assets/images/home-new/home-new-1.avif'
+import serpentiWhiteGoldCloseUp from '../../../assets/images/home-new/home-new-2.avif'
+import serpentiCaseback from '../../../assets/images/home-new/home-new-5.avif'
+import serpentiMalachite from '../../../assets/images/home-new/home-new-6.avif'
+import octoSteel from '../../../assets/images/home-new/home-new-7.avif'
+import octoGold from '../../../assets/images/home-new/home-new-8.avif'
+import type { Watch } from '../../products/utils/types.ts'
+import { formatPrice } from '../../cart'
+
+export const SEARCH_IMAGES: Record<string, string[]> = {
+    'watch-5': [serpentiMalachite],
+    'watch-7': [serpentiWhiteGold, serpentiWhiteGoldCloseUp, serpentiCaseback],
+    'watch-9': [octoSteel],
+    'watch-10': [octoGold],
+}
+
+export const POPULAR_WATCH_IDS = [
+    'watch-5',
+    'watch-7',
+    'watch-9',
+    'watch-10',
+    'watch-6',
+    'watch-12',
+    'watch-1',
+    'watch-4',
+]
+
+export type Suggestion = { label: string; to: string }
+
+const GENDER_LABEL: Record<string, string> = { HIM: "Men's", HER: "Women's" }
+
+const MAX_WATCHES = 5
+const MAX_COLLECTIONS = 5
+
+const STATIC_COLLECTIONS: Suggestion[] = [
+    { label: "Men's watches", to: '/products?gender=HIM' },
+    { label: "Women's watches", to: '/products?gender=HER' },
+    { label: 'New arrivals', to: '/products?isNew=true' },
+]
+
+const normalize = (text: string) => ' ' + text.toLowerCase().replace(/['’]/g, '')
+const matchesWord = (label: string, query: string) =>
+    normalize(label).includes(' ' + query.replace(/['’]/g, ''))
+
+const titleCase = (text: string) =>
+    text.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase())
+
+export function getWatchSuggestions(watches: Watch[], query: string): Suggestion[] {
+    return watches
+        .filter(
+            (w) =>
+                w.name.toLowerCase().includes(query) ||
+                w.collection?.toLowerCase().includes(query) ||
+                matchesWord(GENDER_LABEL[w.gender?.toUpperCase()] ?? '', query)
+        )
+        .slice(0, MAX_WATCHES)
+        .map((w) => ({ label: w.name, to: `/products/${w.id}` }))
+}
+
+export function getCollectionSuggestions(watches: Watch[], query: string): Suggestion[] {
+    const fromData = [...new Set(watches.map((w) => w.collection).filter(Boolean))].map((c) => ({
+        label: titleCase(c),
+        to: `/products?collection=${encodeURIComponent(c)}`,
+    }))
+    return [...STATIC_COLLECTIONS, ...fromData]
+        .filter((s) => matchesWord(s.label, query))
+        .slice(0, MAX_COLLECTIONS)
+}
+
+type SearchCarouselProps = {
+    items: Watch[]
+    onNavigate: () => void
+    popular?: boolean
+}
+
+const MAX_THUMBS = 6
+
+const sentence = (text?: string) => {
+    if (!text) return ''
+    const lower = text.toLowerCase()
+    return lower.charAt(0).toUpperCase() + lower.slice(1)
+}
+
+const describe = (w: Watch) =>
+    [w.caseSize, w.movement, w.caseMaterial].filter(Boolean).map(sentence).join(' - ')
+
+function SearchCard({ watch, onNavigate, popular }: { watch: Watch; onNavigate: () => void; popular?: boolean }) {
+    const [active, setActive] = useState(0)
+    const [hovered, setHovered] = useState(false)
+
+    const images = SEARCH_IMAGES[watch.id] ?? watch.images ?? []
+    const hasMany = images.length > 1
+    const thumbs = images.slice(0, MAX_THUMBS)
+    const extra = images.length - thumbs.length
+    const to = `/products/${watch.id}`
+
+    return (
+        <li
+            className="sp-card"
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => {
+                setHovered(false)
+                setActive(0)
+            }}
+            onFocus={() => setHovered(true)}
+            onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHovered(false)
+            }}
+        >
+            <div className="sp-card__media">
+                <Link to={to} onClick={onNavigate} className="sp-card__img-link" tabIndex={-1} aria-hidden="true">
+                    <img src={images[active]} alt="" loading="lazy" className={watch.id in SEARCH_IMAGES ? 'is-wide' : undefined} />
+                </Link>
+                {popular ? (
+                    <span className="sp-card__tag">Best Seller</span>
+                ) : (
+                    watch.isNew && <span className="sp-card__tag">New</span>
+                )}
+
+                {hasMany && hovered && (
+                    <button
+                        type="button"
+                        className="sp-card__next"
+                        onClick={() => setActive((i) => (i + 1) % images.length)}
+                        aria-label="Next image"
+                    >
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                )}
+            </div>
+
+            {hasMany && hovered && (
+                <div className="sp-card__thumbs">
+                    {thumbs.map((src, i) => (
+                        <button
+                            key={src + i}
+                            type="button"
+                            className={`sp-card__thumb ${i === active ? 'is-active' : ''}`}
+                            onClick={() => setActive(i)}
+                            aria-label={`View image ${i + 1}`}
+                            aria-current={i === active}
+                        >
+                            <img src={src} alt="" loading="lazy" />
+                        </button>
+                    ))}
+                    {extra > 0 && <span className="sp-card__more">+{extra}</span>}
+                </div>
+            )}
+
+            <Link to={to} onClick={onNavigate} className="sp-card__info">
+                <h4 className="sp-card__name">{watch.name}</h4>
+                <p className="sp-card__desc">{describe(watch)}</p>
+                <p className="sp-card__price">{formatPrice(watch.price)}</p>
+            </Link>
+        </li>
+    )
+}
+
+function SearchCarousel({ items, onNavigate, popular = false }: SearchCarouselProps) {
+    const trackRef = useRef<HTMLUListElement>(null)
+    const [bar, setBar] = useState({ width: 100, left: 0, atStart: true, atEnd: true })
+
+    const update = useCallback(() => {
+        const el = trackRef.current
+        if (!el) return
+        const { scrollLeft, scrollWidth, clientWidth } = el
+        if (scrollWidth <= clientWidth + 1) {
+            setBar({ width: 100, left: 0, atStart: true, atEnd: true })
+            return
+        }
+        setBar({
+            width: (clientWidth / scrollWidth) * 100,
+            left: (scrollLeft / scrollWidth) * 100,
+            atStart: scrollLeft <= 1,
+            atEnd: scrollLeft + clientWidth >= scrollWidth - 1,
+        })
+    }, [])
+
+    useEffect(() => {
+        const el = trackRef.current
+        if (!el) return
+        el.scrollTo({ left: 0 })
+        update()
+        const observer = new ResizeObserver(update)
+        observer.observe(el)
+        return () => observer.disconnect()
+    }, [items, update])
+
+    const scrollPage = (dir: 1 | -1) => {
+        const el = trackRef.current
+        if (!el) return
+        el.scrollBy({ left: dir * el.clientWidth, behavior: 'smooth' })
+    }
+
+    if (items.length === 0) {
+        return <p className="sp-empty">No products found. Try another keyword.</p>
+    }
+
+    const overflow = bar.width < 100
+
+    return (
+        <div className="sp-carousel">
+            <ul className="sp-carousel__track" ref={trackRef} onScroll={update}>
+                {items.map((w) => (
+                    <SearchCard key={w.id} watch={w} onNavigate={onNavigate} popular={popular} />
+                ))}
+            </ul>
+
+            {overflow && (
+                <div className="sp-carousel__controls">
+                    <div className="sp-carousel__bar" aria-hidden="true">
+                        <span style={{ width: `${bar.width}%`, left: `${bar.left}%` }} />
+                    </div>
+                    <div className="sp-carousel__arrows">
+                        <button type="button" onClick={() => scrollPage(-1)} disabled={bar.atStart} aria-label="Previous">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M15 5l-7 7 7 7" />
+                            </svg>
+                        </button>
+                        <button type="button" onClick={() => scrollPage(1)} disabled={bar.atEnd} aria-label="Next">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+    )
+}
 
 export type Page = 'home' | 'login' | 'register' | 'contact' | 'favorites' | 'cart'
 
@@ -80,7 +311,13 @@ function Header({ cartCount = 0, transparent = false }: HeaderProps) {
     const navigate = useNavigate();
     const { isInitialized, isAuthenticated, user } = useAppSelector((state) => state.auth);
     const watches = useAppSelector((state) => state.products.items);
-    const popularWatches = watches.slice(0, 4);
+    const query = keyword.trim().toLowerCase();
+    const popularItems = POPULAR_WATCH_IDS
+        .map((id) => watches.find((w) => w.id === id))
+        .filter((w): w is NonNullable<typeof w> => Boolean(w));
+    const watchSuggestions = query ? getWatchSuggestions(watches, query) : [];
+    const collectionSuggestions = query ? getCollectionSuggestions(watches, query) : [];
+    const hasSuggestions = watchSuggestions.length > 0 || collectionSuggestions.length > 0;
     useEffect(() => {
         if (searchOpen && watches.length === 0) dispatch(fetchWatches());
     }, [searchOpen, watches.length, dispatch]);
@@ -156,7 +393,7 @@ function Header({ cartCount = 0, transparent = false }: HeaderProps) {
                         <button
                             type="button"
                             className="header__icon-btn"
-                            aria-label="Tìm kiếm"
+                            aria-label="Search"
                             aria-expanded={searchOpen}
                             onClick={() => {
                                 setMenuOpen(false)
@@ -265,15 +502,15 @@ function Header({ cartCount = 0, transparent = false }: HeaderProps) {
                 </div>
             </div>
             {searchOpen && (
-                <div className="search-panel" role="dialog" aria-modal="true" aria-label="Tìm kiếm">
-                    <button type="button" className="search-panel__close" onClick={() => setSearchOpen(false)} aria-label="Đóng tìm kiếm">
+                <div className="search-panel" role="dialog" aria-modal="true" aria-label="Search">
+                    <button type="button" className="search-panel__close" onClick={() => setSearchOpen(false)} aria-label="Close search">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
                             <path d="M5 5l14 14M19 5L5 19" />
                         </svg>
                     </button>
 
                     <div className="search-panel__inner">
-                        <h2 className="search-panel__title">Bạn đang tìm gì?</h2>
+                        <h2 className="search-panel__title">What are you looking for?</h2>
 
                         <form className="search-panel__form" onSubmit={handleSubmit} role="search">
                             <div className="search-panel__field">
@@ -281,17 +518,68 @@ function Header({ cartCount = 0, transparent = false }: HeaderProps) {
                                     ref={inputRef}
                                     type="search"
                                     className="search-panel__input"
-                                    placeholder="Tìm kiếm"
+                                    placeholder="Search"
                                     value={keyword}
                                     onChange={(e) => setKeyword(e.target.value)}
+                                    autoComplete="off"
                                 />
+                                {keyword && (
+                                    <button
+                                        type="button"
+                                        className="search-panel__clear"
+                                        onClick={() => {
+                                            setKeyword('')
+                                            inputRef.current?.focus()
+                                        }}
+                                        aria-label="Clear search"
+                                    >
+                                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                                            <path d="M5 5l14 14M19 5L5 19" />
+                                        </svg>
+                                    </button>
+                                )}
                                 <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
                                     <circle cx="11" cy="11" r="7" />
                                     <path d="M20 20l-4-4" />
                                 </svg>
+
+                                {query && hasSuggestions && (
+                                    <div className="search-suggest" role="listbox" aria-label="Search suggestions">
+                                        {watchSuggestions.length > 0 && (
+                                            <div className="search-suggest__group">
+                                                <p className="search-suggest__title">Watches</p>
+                                                {watchSuggestions.map((item) => (
+                                                    <Link
+                                                        key={item.to}
+                                                        to={item.to}
+                                                        className="search-suggest__link"
+                                                        onClick={() => { setKeyword(''); closeAll() }}
+                                                    >
+                                                        {item.label}
+                                                    </Link>
+                                                ))}
+                                            </div>
+                                        )}
+                                        {collectionSuggestions.length > 0 && (
+                                            <div className="search-suggest__group">
+                                                <p className="search-suggest__title">Collections</p>
+                                                {collectionSuggestions.map((item) => (
+                                                    <Link
+                                                        key={item.to}
+                                                        to={item.to}
+                                                        className="search-suggest__link"
+                                                        onClick={() => { setKeyword(''); closeAll() }}
+                                                    >
+                                                        {item.label}
+                                                    </Link>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                             <button type="submit" className="search-panel__submit" disabled={!keyword.trim()}>
-                                Tìm kiếm
+                                Search
                             </button>
                         </form>
 
@@ -299,14 +587,14 @@ function Header({ cartCount = 0, transparent = false }: HeaderProps) {
                             <div className="search-history">
 
                                 <div className="search-panel__heading">
-                                    <h3>Lịch sử tìm kiếm</h3>
+                                    <h3>Recent searches</h3>
 
                                     <button
                                         type="button"
                                         className="search-history__clear"
                                         onClick={clearSearchHistory}
                                     >
-                                        Xóa tất cả
+                                        Clear all
                                     </button>
                                 </div>
 
@@ -337,7 +625,7 @@ function Header({ cartCount = 0, transparent = false }: HeaderProps) {
                                                 type="button"
                                                 className="search-history__remove"
                                                 onClick={() => removeSearchHistory(item)}
-                                                aria-label={`Xóa ${item}`}
+                                                aria-label={`Remove ${item}`}
                                             >
                                                 &times;
                                             </button>
@@ -349,21 +637,10 @@ function Header({ cartCount = 0, transparent = false }: HeaderProps) {
                         )}
 
                         <div className="search-panel__heading">
-                            <h3>Tìm kiếm phổ biến</h3>
+                            <h3>Popular Searches</h3>
                         </div>
 
-                        <ul className="search-panel__grid">
-                            {popularWatches.map((w) => (
-                                <li key={w.id}>
-                                    <Link to={`/products/${w.id}`} onClick={closeAll} className="search-card">
-                                        {w.isNew && <span className="search-card__tag">Mới</span>}
-                                        <img src={w.images[0]} alt={w.name} />
-                                        <p className="search-card__name">{w.name}</p>
-                                        <p className="search-card__price">{formatPrice(w.price)}</p>
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
+                        <SearchCarousel items={popularItems} onNavigate={closeAll} popular />
                     </div>
                 </div>
             )}
